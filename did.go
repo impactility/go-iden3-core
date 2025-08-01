@@ -34,6 +34,8 @@ const (
 	DIDMethodIden3 DIDMethod = "iden3"
 	// DIDMethodPolygonID
 	DIDMethodPolygonID DIDMethod = "polygonid"
+	// DIDMethodWatrID
+	DIDMethodWatrID DIDMethod = "watrid"
 	// DIDMethodOther any other method not listed before
 	DIDMethodOther DIDMethod = ""
 )
@@ -41,6 +43,7 @@ const (
 var didMethods = map[DIDMethod]DIDMethod{
 	DIDMethodIden3:     DIDMethodIden3,
 	DIDMethodPolygonID: DIDMethodPolygonID,
+	DIDMethodWatrID:    DIDMethodWatrID,
 	DIDMethodOther:     DIDMethodOther,
 }
 
@@ -72,6 +75,9 @@ const (
 	UnknownChain Blockchain = "unknown"
 	// ReadOnly should be used for readonly identity to build readonly flag
 	ReadOnly Blockchain = "readonly"
+	// Watr Network
+	Watr Blockchain = "watr" // Add this line
+
 	// NoChain can be used for identity to build readonly flag
 	NoChain Blockchain = ""
 )
@@ -82,6 +88,7 @@ var blockchains = map[Blockchain]Blockchain{
 	Privado:      Privado,
 	Billions:     Billions,
 	Linea:        Linea,
+	Watr:         Watr,
 	UnknownChain: UnknownChain,
 	ReadOnly:     ReadOnly,
 	NoChain:      NoChain,
@@ -137,6 +144,14 @@ const (
 	Cardona NetworkID = "cardona"
 )
 
+// Watr-specific NetworkIDs
+const (
+	// Ocean is Watr Ocean network
+	Ocean NetworkID = "ocean"
+	// River is Watr River network
+	River NetworkID = "river"
+)
+
 var networks = map[NetworkID]NetworkID{
 	Main:           Main,
 	Mumbai:         Mumbai,
@@ -146,6 +161,8 @@ var networks = map[NetworkID]NetworkID{
 	Goerli:         Goerli,
 	Sepolia:        Sepolia,
 	Test:           Test,
+	Ocean:          Ocean,
+	River:          River,
 	UnknownNetwork: UnknownNetwork,
 	NoNetwork:      NoNetwork,
 }
@@ -169,6 +186,7 @@ func RegisterNetwork(n NetworkID) error {
 var DIDMethodByte = map[DIDMethod]byte{
 	DIDMethodIden3:     0b00000001,
 	DIDMethodPolygonID: 0b00000010,
+	DIDMethodWatrID:    0b00000011,
 	DIDMethodOther:     0b11111111,
 }
 
@@ -224,12 +242,16 @@ var blockchainNetworkMap = map[DIDNetworkFlag]byte{
 
 	{Blockchain: Linea, NetworkID: Main}:    0b0100_0000 | 0b0000_1001,
 	{Blockchain: Linea, NetworkID: Sepolia}: 0b0100_0000 | 0b0000_1000,
+
+	{Blockchain: Watr, NetworkID: Ocean}: 0b0101_0000 | 0b0000_0001,
+	{Blockchain: Watr, NetworkID: River}: 0b0101_0000 | 0b0000_0010,
 }
 
 // DIDMethodNetwork is map for did methods and their blockchain networks
 var DIDMethodNetwork = map[DIDMethod]map[DIDNetworkFlag]byte{
 	DIDMethodIden3:     blockchainNetworkMap,
 	DIDMethodPolygonID: blockchainNetworkMap,
+	DIDMethodWatrID:    blockchainNetworkMap,
 	DIDMethodOther: {
 		{Blockchain: UnknownChain, NetworkID: UnknownNetwork}: 0b1111_1111,
 	},
